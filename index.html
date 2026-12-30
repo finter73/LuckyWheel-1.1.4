@@ -1,0 +1,3068 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<meta name="description" content="Lucky 转盘：一个精致、顺手的 Apple 风格决策转盘。添加选项、拖动或轻点，把纠结交给一点运气。">
+<title>Lucky 转盘 · 把选择交给一点运气</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23FF9F8A'/%3E%3Cpath d='M32 32V2a30 30 0 0 1 30 30Z' fill='%238AB7FF'/%3E%3Cpath d='M32 32h30a30 30 0 0 1-30 30Z' fill='%23FFD36E'/%3E%3Cpath d='M32 32v30A30 30 0 0 1 2 32Z' fill='%237EDDCD'/%3E%3Ccircle cx='32' cy='32' r='9.5' fill='%230071E3' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+/* ==========================================================================
+   Tokens
+   ========================================================================== */
+:root {
+  color-scheme: light;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --font-rounded: ui-rounded, "SF Pro Rounded", "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --ease-ios: cubic-bezier(.32, .72, 0, 1);
+
+  --bg: #f5f5f7;
+  --bg-solid: #ffffff;
+  --ink: #1d1d1f;
+  --secondary: #5f5f66;
+  --faint: #86868b;
+  --accent: #0071e3;
+  --accent-text: #005bb8;
+  --focus: #0071e3;
+  --focus-soft: rgba(0, 113, 227, .18);
+  --fill-subtle: rgba(118, 118, 128, .10);
+  --fill: rgba(118, 118, 128, .17);
+  --hairline: rgba(60, 60, 67, .12);
+  --glass: rgba(255, 255, 255, .66);
+  --glass-border: rgba(255, 255, 255, .8);
+  --field: rgba(255, 255, 255, .86);
+  --glass-chip: rgba(255, 255, 255, .58);
+  --segment-thumb: #ffffff;
+  --segment-shadow: 0 1px 2px rgba(0, 0, 0, .10), 0 2px 6px rgba(0, 0, 0, .07);
+  --shadow-bar: 0 .8rem 2.2rem -1rem rgba(28, 34, 64, .24), 0 .125rem .5rem rgba(28, 34, 64, .05), inset 0 1px 0 rgba(255, 255, 255, .78);
+  --shadow-panel: 0 1.6rem 3.8rem -1.8rem rgba(28, 34, 64, .30), 0 .125rem .5rem rgba(28, 34, 64, .05), inset 0 1px 0 rgba(255, 255, 255, .82);
+  --shadow-chip: 0 .4rem 1rem -.5rem rgba(28, 34, 64, .2), inset 0 1px 0 rgba(255, 255, 255, .7);
+  --hub-well-bg: rgba(255, 255, 255, .42);
+  --hub-well-border: rgba(255, 255, 255, .72);
+  --hub-well-shadow: 0 .5rem 1.25rem rgba(20, 25, 50, .24), inset 0 1px 0 rgba(255, 255, 255, .65);
+  --winner-tint: rgba(0, 113, 227, .075);
+  --winner-border: rgba(0, 113, 227, .18);
+  --winner-ring: rgba(0, 113, 227, .18);
+  --scrollbar: rgba(60, 60, 67, .25);
+  --toast-bg: rgba(28, 28, 32, .86);
+  --toast-ink: #f5f5f7;
+  --toast-action: #64d2ff;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #08080b;
+  --bg-solid: #1c1c1e;
+  --ink: #f5f5f7;
+  --secondary: #a1a1a6;
+  --faint: #8e8e93;
+  --accent: #0a84ff;
+  --accent-text: #6bb6ff;
+  --focus: #64b0ff;
+  --focus-soft: rgba(10, 132, 255, .30);
+  --fill-subtle: rgba(255, 255, 255, .08);
+  --fill: rgba(255, 255, 255, .14);
+  --hairline: rgba(255, 255, 255, .10);
+  --glass: rgba(28, 28, 33, .64);
+  --glass-border: rgba(255, 255, 255, .11);
+  --field: rgba(255, 255, 255, .09);
+  --glass-chip: rgba(36, 36, 42, .62);
+  --segment-thumb: #58585d;
+  --segment-shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 2px 8px rgba(0, 0, 0, .25);
+  --shadow-bar: 0 1rem 2.6rem -1rem rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .13);
+  --shadow-panel: 0 1.8rem 4rem -1.6rem rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .10);
+  --shadow-chip: 0 .4rem 1rem -.5rem rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .09);
+  --hub-well-bg: rgba(20, 20, 25, .5);
+  --hub-well-border: rgba(255, 255, 255, .2);
+  --hub-well-shadow: 0 .5rem 1.25rem rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .16);
+  --winner-tint: rgba(10, 132, 255, .16);
+  --winner-border: rgba(100, 181, 255, .25);
+  --winner-ring: rgba(10, 132, 255, .25);
+  --scrollbar: rgba(255, 255, 255, .22);
+  --toast-bg: rgba(52, 52, 58, .88);
+  --toast-ink: #f5f5f7;
+  --toast-action: #70c7ff;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--bg); }
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition: background-color .4s ease, color .25s ease;
+}
+button, input { font: inherit; color: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+h1, h2, p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+svg { display: block; }
+[hidden] { display: none !important; }
+::selection { background: rgba(0, 113, 227, .22); }
+html[data-theme="dark"] ::selection { background: rgba(100, 181, 255, .32); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip-link {
+  position: fixed;
+  top: .75rem; left: .75rem;
+  z-index: 100;
+  padding: .65rem 1rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-180%);
+  transition: transform .2s var(--ease-out);
+}
+.skip-link:focus { transform: translateY(0); }
+
+/* ==========================================================================
+   Ambient background
+   ========================================================================== */
+.ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--bg);
+  pointer-events: none;
+}
+.ambient-layer {
+  position: absolute;
+  inset: -4%;
+  transition: opacity .5s ease;
+  will-change: opacity;
+}
+.ambient-light {
+  opacity: 1;
+  background:
+    radial-gradient(62vmax 62vmax at 1% -2%, rgba(255, 176, 151, .72) 0%, rgba(255, 176, 151, 0) 65%),
+    radial-gradient(56vmax 56vmax at 100% 0%, rgba(160, 184, 255, .68) 0%, rgba(160, 184, 255, 0) 65%),
+    radial-gradient(58vmax 58vmax at 96% 100%, rgba(142, 230, 208, .50) 0%, rgba(142, 230, 208, 0) 65%),
+    radial-gradient(56vmax 56vmax at -2% 100%, rgba(255, 213, 143, .50) 0%, rgba(255, 213, 143, 0) 65%),
+    linear-gradient(180deg, #fafafc 0%, #eef0f5 100%);
+}
+.ambient-dark {
+  opacity: 0;
+  background:
+    radial-gradient(62vmax 62vmax at 1% -2%, rgba(255, 116, 82, .30) 0%, rgba(255, 116, 82, 0) 62%),
+    radial-gradient(56vmax 56vmax at 100% 0%, rgba(92, 104, 255, .36) 0%, rgba(92, 104, 255, 0) 62%),
+    radial-gradient(58vmax 58vmax at 96% 100%, rgba(33, 197, 168, .25) 0%, rgba(33, 197, 168, 0) 64%),
+    radial-gradient(56vmax 56vmax at -2% 100%, rgba(255, 183, 90, .22) 0%, rgba(255, 183, 90, 0) 64%),
+    linear-gradient(180deg, #06060a 0%, #0c0c13 100%);
+}
+html[data-theme="dark"] .ambient-light { opacity: 0; }
+html[data-theme="dark"] .ambient-dark { opacity: 1; }
+.ambient-grain {
+  position: absolute;
+  inset: 0;
+  opacity: .028;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: soft-light;
+}
+html[data-theme="dark"] .ambient-grain { opacity: .045; }
+
+/* ==========================================================================
+   Top bar / segmented control
+   ========================================================================== */
+.topbar {
+  position: fixed;
+  z-index: 50;
+  top: max(.75rem, env(safe-area-inset-top));
+  left: 50%;
+  width: min(1240px, calc(100vw - 2rem));
+  min-height: 3.75rem;
+  padding: .5rem .625rem .5rem 1rem;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: .75rem;
+  border-radius: 1.875rem;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  box-shadow: var(--shadow-bar);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+  transform: translateX(-50%);
+  transition: background-color .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  justify-self: start;
+  min-width: 0;
+  white-space: nowrap;
+}
+.brand-mark {
+  position: relative;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: conic-gradient(from 22deg,
+    #FF9F8A 0deg 45deg, #8AB7FF 45deg 90deg, #FFD36E 90deg 135deg, #7EDDCD 135deg 180deg,
+    #F5A4CF 180deg 225deg, #AEDE91 225deg 270deg, #FFBB86 270deg 315deg, #B5A5FF 315deg 360deg);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 .2rem .5rem rgba(20, 24, 50, .18);
+}
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 .1rem .2rem rgba(0, 0, 0, .22), inset 0 0 0 1px rgba(0, 0, 0, .05);
+}
+.brand-name {
+  font-family: var(--font-rounded);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  color: var(--ink);
+}
+.brand-sub {
+  margin-left: .05rem;
+  color: var(--secondary);
+  font-size: .75rem;
+  font-weight: 500;
+  letter-spacing: .03em;
+}
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  width: 24rem;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--fill-subtle);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .05);
+  justify-self: center;
+  isolation: isolate;
+}
+.segmented-thumb {
+  position: absolute;
+  z-index: 0;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: calc((100% - 6px) / 3);
+  border-radius: 999px;
+  background: var(--segment-thumb);
+  box-shadow: var(--segment-shadow);
+  pointer-events: none;
+  transition: transform .3s var(--ease-out), background-color .35s ease;
+  will-change: transform;
+}
+.segment {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  margin: 0;
+  padding: .56rem .75rem;
+  min-height: 2.375rem;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--secondary);
+  font-family: var(--font-sans);
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .18s ease, opacity .18s ease;
+}
+.segment[aria-checked="true"] { color: var(--ink); }
+.segment:focus-visible { outline-offset: -1px; }
+@media (hover: hover) and (pointer: fine) {
+  .segment[aria-checked="false"]:hover { color: var(--ink); }
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  justify-self: end;
+}
+.icon-button {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--fill-subtle);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color .18s ease, transform .16s var(--ease-out), opacity .18s ease;
+}
+.icon-button svg { width: 1.125rem; height: 1.125rem; }
+.icon-button:disabled { opacity: .35; cursor: default; }
+.icon-button:active { transform: scale(.92); }
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:not(:disabled):hover { background: var(--fill); }
+}
+
+/* ==========================================================================
+   Layout & copy
+   ========================================================================== */
+.layout {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 6.5rem 2rem calc(2.75rem + env(safe-area-inset-bottom));
+  display: grid;
+  overflow-x: clip;
+  grid-template-columns: minmax(0, 1fr) 24.75rem;
+  grid-template-areas: "stage copy" "stage options";
+  column-gap: clamp(2rem, 4.4vw, 4.25rem);
+  row-gap: 1.5rem;
+  align-items: start;
+}
+.copy {
+  grid-area: copy;
+  align-self: start;
+  padding-top: .15rem;
+}
+.eyebrow {
+  margin-bottom: .85rem;
+  color: var(--accent-text);
+  font-family: var(--font-sans);
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .085em;
+  text-transform: uppercase;
+}
+.copy h1 {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 4.1vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -.035em;
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+.subtitle {
+  margin-top: 1rem;
+  max-width: 27em;
+  color: var(--secondary);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  letter-spacing: .002em;
+  text-wrap: pretty;
+}
+
+/* ==========================================================================
+   Wheel stage
+   ========================================================================== */
+.stage {
+  grid-area: stage;
+  align-self: center;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding-top: .65rem;
+}
+.wheel-area {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 620px, max(480px, calc(100vh - 252px)));
+  width: min(100%, 620px, max(480px, calc(100svh - 252px)));
+  aspect-ratio: 1;
+  margin-inline: auto;
+  isolation: isolate;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wheel-area::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -5.5%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 57%, rgba(255, 255, 255, .56) 67%, rgba(255, 255, 255, 0) 79%);
+  pointer-events: none;
+}
+html[data-theme="dark"] .wheel-area::before {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 57%, rgba(140, 170, 255, .17) 67%, rgba(255, 255, 255, 0) 80%);
+}
+.wheel-shell {
+  position: absolute;
+  inset: 0;
+  padding: 1.65%;
+  border-radius: 50%;
+  background: conic-gradient(from 205deg at 50% 50%,
+    #ffffff 0deg, #dedfe5 52deg, #ffffff 110deg, #cfd0d7 178deg,
+    #fafafc 238deg, #d6d7dd 298deg, #ffffff 360deg);
+  box-shadow:
+    0 2.8rem 4.5rem -1.7rem rgba(18, 24, 55, .48),
+    0 1rem 1.8rem -1.1rem rgba(18, 24, 55, .24),
+    inset 0 .12rem .12rem rgba(255, 255, 255, .95),
+    inset 0 -.2rem .35rem rgba(0, 0, 0, .18);
+  transition: box-shadow .4s ease;
+}
+html[data-theme="dark"] .wheel-shell {
+  background: conic-gradient(from 205deg at 50% 50%,
+    #aaaab3 0deg, #44444b 52deg, #c6c6cf 110deg, #3a3a41 178deg,
+    #9b9ba5 238deg, #3f3f46 298deg, #b4b4bd 360deg);
+  box-shadow:
+    0 2.8rem 4.8rem -1.8rem rgba(0, 0, 0, .92),
+    0 1rem 1.8rem -1.1rem rgba(0, 0, 0, .55),
+    inset 0 .12rem .12rem rgba(255, 255, 255, .45),
+    inset 0 -.2rem .35rem rgba(0, 0, 0, .55);
+}
+.wheel-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #f2f2f5;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4), inset 0 0 .5rem rgba(0, 0, 0, .16);
+  touch-action: none;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.wheel-area[data-dragging="true"] .wheel-face { cursor: grabbing; }
+#wheelCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  pointer-events: none;
+}
+.wheel-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 68% at 30% 8%, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(62% 56% at 84% 94%, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, 0) 62%),
+    radial-gradient(120% 120% at 50% 48%, rgba(10, 18, 38, 0) 64%, rgba(10, 18, 38, .16) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .32);
+}
+.wheel-tags {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.wheel-tag {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .38em;
+  color: rgba(29, 29, 31, .94);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .22);
+  transition: opacity .3s ease;
+  will-change: transform;
+}
+.wheel-tag .tag-emoji {
+  flex: none;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  line-height: 1;
+}
+.wheel-tag .tag-text { display: block; }
+.wheel-tag.is-wrapped { flex-direction: column; gap: .2em; }
+.wheel-tag.is-wrapped .tag-text {
+  max-width: var(--tag-text-max, 6em);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.wheel-tag.is-winner { font-weight: 700; }
+.wheel-tag.is-muted { opacity: .58; }
+.hub-well {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: 21.4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--hub-well-border);
+  background: var(--hub-well-bg);
+  box-shadow: var(--hub-well-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: background-color .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+.hub {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  width: 17.2%;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(180deg, #1b93ff 0%, #0071e3 46%, #0062d2 100%);
+  box-shadow:
+    0 .9rem 1.6rem -.45rem rgba(0, 100, 225, .62),
+    0 .25rem .6rem rgba(0, 55, 145, .22),
+    inset 0 1px 0 rgba(255, 255, 255, .44),
+    inset 0 -1px 0 rgba(0, 0, 0, .14);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform .16s var(--ease-out), filter .2s ease, box-shadow .2s ease;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.hub:active { transform: translate(-50%, -50%) scale(.93); filter: brightness(.96); }
+.hub:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .hub:hover { filter: brightness(1.05); }
+}
+.hub-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .16em;
+  width: 84%;
+  color: #fff;
+  font-family: var(--font-rounded);
+  font-size: clamp(11px, 2.45cqw, 15.5px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: .01em;
+  text-align: center;
+  pointer-events: none;
+}
+.hub-icon { display: grid; place-items: center; }
+.hub-icon svg { width: 1.45em; height: 1.45em; }
+.hub-label { display: block; font-weight: 600; line-height: 1.1; white-space: nowrap; }
+.hub-content.is-dragging .hub-label { font-size: 1.06em; letter-spacing: .02em; }
+.hub-spinner {
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
+  border: .16em solid rgba(255, 255, 255, .32);
+  border-top-color: #fff;
+  animation: hub-spin .85s linear infinite;
+}
+@keyframes hub-spin { to { transform: rotate(360deg); } }
+.hub-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .14em;
+  width: 100%;
+  min-width: 0;
+}
+.hub-emoji {
+  display: block;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 2em;
+  line-height: 1;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .18));
+}
+.hub-result-label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: .92em;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: 0;
+  word-break: break-word;
+  text-wrap: balance;
+}
+.pointer {
+  position: absolute;
+  z-index: 5;
+  top: -1.1%;
+  left: 50%;
+  width: clamp(24px, 6.9cqw, 44px);
+  transform: translateX(-50%);
+  transform-origin: 50% 20%;
+  pointer-events: none;
+  filter: drop-shadow(0 .45rem .6rem rgba(18, 24, 50, .28)) drop-shadow(0 .1rem .12rem rgba(18, 24, 50, .16));
+  will-change: transform;
+}
+.pointer svg { width: 100%; height: auto; }
+
+/* ==========================================================================
+   Under-wheel hint & recents
+   ========================================================================== */
+.stage-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+  width: 100%;
+  min-height: 3.5rem;
+  margin-top: 1rem;
+}
+.gesture-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+  min-height: 1.5rem;
+  color: var(--secondary);
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: .005em;
+}
+.hint-main, .hint-key {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+}
+.hint-main svg { width: .95rem; height: .95rem; }
+.hint-dot { opacity: .65; }
+kbd {
+  display: inline-block;
+  padding: .22rem .4rem;
+  border: 1px solid var(--hairline);
+  border-radius: .38rem;
+  background: var(--fill-subtle);
+  color: var(--secondary);
+  font: inherit;
+  font-size: .6875rem;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 1px 0 var(--hairline);
+}
+.recents {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+  max-width: 100%;
+}
+.recents-label {
+  color: var(--secondary);
+  font-size: .6875rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.recents-list { display: flex; flex-wrap: wrap; justify-content: center; gap: .375rem; }
+.recent-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  height: 1.75rem;
+  padding: 0 .65rem;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-chip);
+  box-shadow: var(--shadow-chip);
+  color: var(--ink);
+  font-size: .75rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  transition: background-color .35s ease, border-color .35s ease;
+}
+.recent-chip .chip-emoji { font-size: .95rem; line-height: 1; }
+
+/* ==========================================================================
+   Options card
+   ========================================================================== */
+.options-card {
+  grid-area: options;
+  align-self: start;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  box-shadow: var(--shadow-panel);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  scroll-margin-top: 6.5rem;
+  transition: background-color .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+.options-card:focus { outline: none; }
+.options-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: 1.05rem 1.05rem .5rem 1.25rem;
+}
+.options-heading { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.options-heading h2 {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.015em;
+}
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.65rem;
+  height: 1.35rem;
+  padding: 0 .45rem;
+  border-radius: 999px;
+  background: var(--fill-subtle);
+  color: var(--secondary);
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.reset-button {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 2rem;
+  padding: .25rem .55rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--secondary);
+  font-family: var(--font-sans);
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease, opacity .18s ease, transform .16s var(--ease-out);
+}
+.reset-button svg { width: .85rem; height: .85rem; }
+.reset-button:disabled { opacity: .38; cursor: default; }
+.reset-button:not(:disabled):active { transform: scale(.95); }
+@media (hover: hover) and (pointer: fine) {
+  .reset-button:not(:disabled):hover { background: var(--fill-subtle); color: var(--ink); }
+}
+.option-list {
+  max-height: 22.1rem;
+  margin: 0 .375rem;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar) transparent;
+}
+.option-list::-webkit-scrollbar { width: 6px; }
+.option-list::-webkit-scrollbar-track { background: transparent; }
+.option-list::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 999px; }
+.option-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .2rem;
+  height: 2.75rem;
+  padding: 0 .25rem 0 .5rem;
+  border-radius: .75rem;
+  transition: background-color .24s ease, box-shadow .24s ease;
+}
+.option-row + .option-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.55rem;
+  right: .45rem;
+  height: 1px;
+  background: var(--hairline);
+  pointer-events: none;
+  transition: opacity .2s ease;
+  z-index: 0;
+}
+.option-row.is-winner {
+  background: var(--winner-tint);
+  box-shadow: inset 0 0 0 1px var(--winner-border);
+}
+.option-row.is-winner::before,
+.option-row.is-winner + .option-row::before { opacity: 0; }
+.row-swatch {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: .6875rem;
+  height: .6875rem;
+  margin-right: .35rem;
+  border-radius: 50%;
+  background: var(--swatch, #ccc);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .07), 0 1px 2px rgba(0, 0, 0, .1);
+  transition: transform .24s var(--ease-out), box-shadow .24s ease;
+}
+.option-row.is-winner .row-swatch {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 3px var(--winner-ring), inset 0 0 0 1px rgba(0, 0, 0, .06);
+}
+.option-input {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 2.125rem;
+  margin: 0;
+  padding: 0 .45rem;
+  border: 0;
+  border-radius: .6rem;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -.004em;
+  text-overflow: ellipsis;
+  outline: none;
+  transition: background-color .16s ease, box-shadow .16s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.option-input::placeholder { color: var(--secondary); opacity: 1; }
+.option-input:focus { background: var(--field); box-shadow: 0 0 0 1px var(--hairline), 0 0 0 3px var(--focus-soft); }
+.option-row.is-winner .option-input { font-weight: 600; }
+@media (hover: hover) and (pointer: fine) {
+  .option-input:not(:focus):hover { background: var(--fill-subtle); }
+}
+.winner-mark {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  color: var(--accent-text);
+  opacity: 0;
+  transform: scale(.72);
+  transition: opacity .2s ease, transform .3s var(--ease-out);
+}
+.winner-mark svg { width: 1rem; height: 1rem; }
+.option-row.is-winner .winner-mark { opacity: 1; transform: scale(1); }
+.remove-button {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--faint);
+  cursor: pointer;
+  opacity: .62;
+  transition: background-color .16s ease, color .16s ease, transform .16s var(--ease-out), opacity .16s ease;
+}
+.remove-button svg { width: 1.125rem; height: 1.125rem; }
+.remove-button:disabled { opacity: .24; cursor: default; }
+.remove-button:not(:disabled):active { transform: scale(.88); }
+@media (hover: hover) and (pointer: fine) {
+  .option-row:hover .remove-button:not(:disabled),
+  .option-row:focus-within .remove-button:not(:disabled) { opacity: 1; }
+  .remove-button:not(:disabled):hover { background: var(--fill-subtle); color: var(--ink); }
+}
+.options-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-top: .3rem;
+  padding: .35rem .55rem .45rem;
+  border-top: 1px solid var(--hairline);
+}
+.add-button {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-height: 2.5rem;
+  padding: 0 .65rem;
+  border: 0;
+  border-radius: .75rem;
+  background: transparent;
+  color: var(--accent-text);
+  font-family: var(--font-sans);
+  font-size: .9375rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease, opacity .18s ease, transform .16s var(--ease-out);
+}
+.add-button svg { width: 1.05rem; height: 1.05rem; }
+.add-button:disabled { color: var(--faint); opacity: .62; cursor: default; }
+.add-button:not(:disabled):active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) {
+  .add-button:not(:disabled):hover { background: var(--fill-subtle); }
+}
+.edit-hint {
+  padding-right: .55rem;
+  color: var(--secondary);
+  font-size: .75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Toast / live region
+   ========================================================================== */
+.toast {
+  position: fixed;
+  z-index: 80;
+  left: 50%;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: .55rem .6rem .55rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: var(--toast-bg);
+  box-shadow: 0 1rem 2.5rem -.75rem rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .14);
+  color: var(--toast-ink);
+  font-size: .875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, .75rem) scale(.97);
+  transition: opacity .2s ease, transform .28s var(--ease-out), visibility 0s linear .28s;
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+.toast.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0) scale(1);
+  transition: opacity .2s ease, transform .28s var(--ease-out), visibility 0s;
+}
+.toast-message { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast-action {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  min-height: 2.125rem;
+  padding: 0 .8rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+  color: var(--toast-action);
+  font-family: var(--font-sans);
+  font-size: .8125rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color .16s ease, transform .16s var(--ease-out);
+}
+.toast-action:active { transform: scale(.95); }
+.toast-action:focus-visible { outline-color: var(--toast-action); }
+@media (hover: hover) and (pointer: fine) {
+  .toast-action:hover { background: rgba(255, 255, 255, .2); }
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+@media (max-width: 1080px) and (min-width: 921px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    column-gap: 2.5rem;
+  }
+  .copy h1 { font-size: clamp(2.25rem, 4.5vw, 3rem); }
+}
+
+@media (max-width: 920px) {
+  .layout {
+    max-width: 680px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "stage" "options";
+    row-gap: 1.5rem;
+    padding: 7.25rem 1.5rem calc(2.5rem + env(safe-area-inset-bottom));
+  }
+  .copy {
+    max-width: 32rem;
+    margin: 0 auto;
+    padding-top: 0;
+    text-align: center;
+  }
+  .copy h1 { font-size: clamp(2.35rem, 7.2vw, 3rem); letter-spacing: -.035em; }
+  .subtitle { margin-inline: auto; }
+  .stage { padding-top: .15rem; }
+  .wheel-area { width: min(100%, 34rem); }
+  .options-card { max-width: 31rem; margin: 0 auto; scroll-margin-top: 5.5rem; }
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    top: max(.5rem, env(safe-area-inset-top));
+    width: calc(100vw - 1.25rem);
+    min-height: 0;
+    padding: .5rem .625rem .625rem .85rem;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "brand actions" "segments segments";
+    gap: .5rem;
+    border-radius: 1.75rem;
+  }
+  .brand { grid-area: brand; padding-left: .05rem; }
+  .topbar-actions { grid-area: actions; gap: .375rem; }
+  .segmented {
+    grid-area: segments;
+    justify-self: stretch;
+    width: 100%;
+  }
+  .segment { padding-inline: .35rem; font-size: .8125rem; }
+  .layout { padding-top: 8.4rem; padding-inline: 1rem; }
+  .options-card { scroll-margin-top: 7.5rem; }
+  .icon-button { width: 2.4rem; height: 2.4rem; }
+}
+
+@media (max-width: 520px) {
+  .layout {
+    row-gap: 1.2rem;
+    padding-top: 8.35rem;
+    padding-bottom: calc(1.75rem + env(safe-area-inset-bottom));
+  }
+  .eyebrow { margin-bottom: .65rem; font-size: .6875rem; }
+  .copy h1 { font-size: clamp(2.05rem, 9.2vw, 2.45rem); }
+  .subtitle { margin-top: .8rem; font-size: 1rem; line-height: 1.5; }
+  .stage-footer { margin-top: .85rem; }
+  .hint-key { display: none; }
+  .wheel-area::before { inset: -4%; }
+  .options-card { border-radius: 1.55rem; }
+  .edit-hint { padding-right: .35rem; font-size: .71875rem; }
+  .recents-label { display: none; }
+  .toast { bottom: calc(1rem + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 380px) {
+  .brand-sub { display: none; }
+  .layout { padding-inline: .8rem; padding-top: 8.25rem; }
+  .wheel-area { width: min(100%, calc(100vw - 1.6rem)); }
+  .options-head { padding-left: 1rem; padding-right: .75rem; }
+  .options-foot { padding-inline: .35rem; }
+  .add-button { padding-inline: .5rem; }
+}
+
+@media (max-height: 840px) and (min-width: 921px) {
+  .layout {
+    padding-top: 5.75rem;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    row-gap: 1rem;
+  }
+  .eyebrow { margin-bottom: .6rem; }
+  .copy h1 { font-size: clamp(2.1rem, 3.5vw, 2.9rem); }
+  .subtitle { margin-top: .7rem; font-size: 1rem; }
+  .options-head { padding-top: .85rem; padding-bottom: .4rem; }
+  .option-row { height: 2.5rem; }
+  .option-list { max-height: 20rem; }
+  .add-button { min-height: 2.25rem; }
+  .options-foot { padding-top: .25rem; padding-bottom: .3rem; }
+  .stage-footer { margin-top: .8rem; }
+  .wheel-area { width: min(100%, 36rem, max(28rem, calc(100svh - 240px))); }
+}
+
+@media (pointer: coarse) {
+  .segment { min-height: 2.75rem; }
+  .icon-button { width: 2.75rem; height: 2.75rem; }
+  .option-input { height: 2.75rem; }
+  .remove-button { width: 2.75rem; height: 2.75rem; opacity: .78; }
+  .reset-button { min-height: 2.75rem; }
+  .add-button { min-height: 2.75rem; }
+  .toast-action { min-height: 2.75rem; padding-inline: 1rem; }
+  .hint-key { display: none; }
+}
+
+@media (max-width: 760px) and (pointer: coarse) {
+  .layout { padding-top: 9.15rem; }
+}
+
+/* ==========================================================================
+   Accessibility & platform preferences
+   ========================================================================== */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar, .options-card { background: rgba(255, 255, 255, .94); }
+  html[data-theme="dark"] .topbar,
+  html[data-theme="dark"] .options-card { background: rgba(28, 28, 33, .96); }
+  .recent-chip { background: rgba(255, 255, 255, .84); }
+  html[data-theme="dark"] .recent-chip { background: rgba(36, 36, 42, .88); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link, .segmented-thumb, .hub-spinner { transition: none; animation: none; }
+  .hub-spinner { border-style: dotted; border-top-color: #fff; }
+  .hub, .icon-button, .add-button, .reset-button, .remove-button, .toast-action, .segment { transition-duration: .01ms; }
+  .toast { transform: translate(-50%, 0); transition: opacity .18s ease, visibility 0s linear .18s; }
+  .toast.is-visible { transform: translate(-50%, 0); transition: opacity .18s ease, visibility 0s; }
+  .ambient-layer { transition-duration: .25s; }
+  .option-row, .row-swatch, .winner-mark { transition-duration: .01ms; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ambient-layer, .ambient-grain { display: none; }
+  .ambient { background: var(--bg); }
+  .topbar, .options-card, .hub-well, .recent-chip, .toast {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .topbar, .options-card, .recent-chip { background: var(--bg-solid); }
+  .hub-well { background: var(--bg); }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --secondary: #3a3a3c;
+    --faint: #4a4a4c;
+    --hairline: rgba(0, 0, 0, .28);
+    --glass: rgba(255, 255, 255, .94);
+    --glass-border: rgba(0, 0, 0, .22);
+    --fill-subtle: rgba(0, 0, 0, .07);
+    --hub-well-bg: rgba(255, 255, 255, .88);
+    --hub-well-border: rgba(0, 0, 0, .28);
+  }
+  html[data-theme="dark"] {
+    --secondary: #e5e5ea;
+    --faint: #d1d1d6;
+    --hairline: rgba(255, 255, 255, .3);
+    --glass: rgba(20, 20, 24, .95);
+    --glass-border: rgba(255, 255, 255, .38);
+    --fill-subtle: rgba(255, 255, 255, .12);
+    --hub-well-bg: rgba(20, 20, 24, .9);
+    --hub-well-border: rgba(255, 255, 255, .4);
+  }
+  .topbar, .options-card, .recent-chip, .hub-well {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .recent-chip { background: var(--bg-solid); }
+  .icon-button { border-color: var(--glass-border); }
+  :focus-visible { outline-width: 3px; }
+}
+
+@media (forced-colors: active) {
+  .option-input:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+  .hub:focus-visible { outline: 3px solid Highlight; outline-offset: 3px; }
+  .topbar, .options-card, .recent-chip, .hub-well { border-color: CanvasText; }
+}
+</style>
+<script>
+/* Apply the saved appearance before first paint to avoid a flash. */
+(function () {
+  try {
+    var raw = localStorage.getItem('lucky-wheel:v1');
+    var saved = raw ? JSON.parse(raw) : null;
+    var mode = saved && (saved.theme === 'light' || saved.theme === 'dark' || saved.theme === 'auto') ? saved.theme : 'auto';
+    var dark = mode === 'dark' || (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+  } catch (err) {}
+})();
+</script>
+</head>
+<body>
+<a class="skip-link" href="#optionsCard">跳到选项</a>
+
+<div class="ambient" aria-hidden="true">
+  <div class="ambient-layer ambient-light"></div>
+  <div class="ambient-layer ambient-dark"></div>
+  <div class="ambient-grain"></div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-name">Lucky</span>
+    <span class="brand-sub" aria-hidden="true">转盘</span>
+  </div>
+
+  <div class="segmented" id="segmented" role="radiogroup" aria-label="转盘主题">
+    <span class="segmented-thumb" id="segThumb" aria-hidden="true"></span>
+    <button type="button" class="segment" role="radio" aria-checked="true" data-preset="day" tabindex="0">今天做什么</button>
+    <button type="button" class="segment" role="radio" aria-checked="false" data-preset="dinner" tabindex="-1">晚上吃什么</button>
+    <button type="button" class="segment" role="radio" aria-checked="false" data-preset="weekend" tabindex="-1">周末去哪</button>
+  </div>
+
+  <div class="topbar-actions">
+    <button type="button" class="icon-button" id="soundBtn" aria-label="关闭音效" aria-pressed="true" title="关闭音效"></button>
+    <button type="button" class="icon-button" id="themeBtn" aria-label="切换到深色模式" title="切换到深色模式"></button>
+  </div>
+</header>
+
+<main class="layout">
+  <header class="copy">
+    <p class="eyebrow" id="eyebrow">LUCKY WHEEL · TODAY</p>
+    <h1>把选择，<br>交给一点运气。</h1>
+    <p class="subtitle" id="subtitle">不知道今天做什么？转一下，把纠结交给运气。</p>
+  </header>
+
+  <section class="stage" aria-label="转盘区域">
+    <div class="wheel-area" id="wheelArea">
+      <div class="wheel-shell">
+        <div class="wheel-face" id="wheelFace">
+          <canvas id="wheelCanvas" role="img" aria-label="转盘"></canvas>
+          <div class="wheel-sheen" aria-hidden="true"></div>
+          <div class="wheel-tags" id="wheelTags" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="hub-well" aria-hidden="true"></div>
+      <button class="hub" id="hubButton" type="button" aria-label="转一下，转动转盘">
+        <span class="hub-content" id="hubContent"></span>
+      </button>
+      <div class="pointer" id="pointer" aria-hidden="true">
+        <svg viewBox="0 0 44 62" role="presentation" focusable="false">
+          <defs>
+            <linearGradient id="pin-body" x1="22" y1="1" x2="22" y2="61" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset=".55" stop-color="#f8f8fb"/>
+              <stop offset="1" stop-color="#e5e5eb"/>
+            </linearGradient>
+            <linearGradient id="pin-core" x1="22" y1="12" x2="22" y2="33" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#3a3a3c"/>
+              <stop offset="1" stop-color="#1d1d1f"/>
+            </linearGradient>
+          </defs>
+          <path d="M22 1.6C10.6 1.6 1.4 10.8 1.4 22.2c0 9.1 5.4 16.9 13.3 20.4L22 60.4l7.3-17.8c7.9-3.5 13.3-11.3 13.3-20.4C42.6 10.8 33.4 1.6 22 1.6Z" fill="url(#pin-body)"/>
+          <circle cx="22" cy="22" r="9.4" fill="url(#pin-core)"/>
+          <circle cx="22" cy="22" r="3.2" fill="#f5f5f7" fill-opacity=".92"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="stage-footer">
+      <p class="gesture-hint">
+        <span class="hint-main">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M7.5 8.5 4 12l3.5 3.5M16.5 8.5 20 12l-3.5 3.5"/></svg>
+          <span>拖动转盘，或轻点一下</span>
+        </span>
+        <span class="hint-key"><span class="hint-dot" aria-hidden="true">·</span><kbd>空格</kbd><span>也可以</span></span>
+      </p>
+      <div class="recents" id="recents" role="group" aria-label="最近结果" hidden>
+        <span class="recents-label">最近</span>
+        <div class="recents-list" id="recentsList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="options-card" id="optionsCard" tabindex="-1" aria-labelledby="optionsTitle">
+    <div class="options-head">
+      <div class="options-heading">
+        <h2 id="optionsTitle">选项</h2>
+        <span class="count-badge" id="countBadge">8</span>
+      </div>
+      <button type="button" class="reset-button" id="resetBtn" title="恢复默认选项" disabled></button>
+    </div>
+    <ul class="option-list" id="optionList"></ul>
+    <div class="options-foot">
+      <button type="button" class="add-button" id="addBtn"></button>
+      <span class="edit-hint">点按文字可修改</span>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" aria-hidden="true">
+  <span class="toast-message" id="toastMessage"></span>
+  <button type="button" class="toast-action" id="toastAction">撤销</button>
+</div>
+<div class="sr-only" id="liveRegion" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ========================================================================
+     Constants & data
+     ======================================================================== */
+  const TAU = Math.PI * 2;
+  const STORAGE_KEY = 'lucky-wheel:v1';
+  const MIN_OPTIONS = 2;
+  const MAX_OPTIONS = 12;
+  const LABEL_MAX = 8;
+
+  const VIEW = 680;
+  const CX = VIEW / 2;
+  const CY = VIEW / 2;
+  const FACE_R = 340;
+  const DRAW_R = 358;
+  const LABEL_FONT_STACK = '"SF Pro Text", "PingFang SC", "Helvetica Neue", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif';
+
+  const PALETTE = [
+    { light: '#FFC2B3', base: '#FF9F8A', deep: '#F68B75' }, /* coral */
+    { light: '#ADC8FF', base: '#8AB7FF', deep: '#73A2F3' }, /* sky */
+    { light: '#FFE39A', base: '#FFD36E', deep: '#F5BF52' }, /* butter */
+    { light: '#A6EBDD', base: '#7EDDCD', deep: '#60CCBB' }, /* mint */
+    { light: '#FBC0DC', base: '#F5A4CF', deep: '#EC8ABE' }, /* pink */
+    { light: '#C9EAB1', base: '#AEDE91', deep: '#94CF75' }, /* lime */
+    { light: '#FFD1AB', base: '#FFBB86', deep: '#F5A667' }, /* peach */
+    { light: '#CFC4FF', base: '#B5A5FF', deep: '#9F8CF3' }  /* lilac */
+  ];
+
+  const PRESETS = [
+    {
+      id: 'day',
+      label: '今天做什么',
+      eyebrow: 'LUCKY WHEEL · TODAY',
+      subtitle: '不知道今天做什么？转一下，把纠结交给运气。',
+      defaults: [
+        ['☕', '咖啡放空'], ['🚶', '城市漫步'], ['🎬', '看场电影'], ['🎨', '逛美术馆'],
+        ['⛰️', '山野徒步'], ['🌅', '海边日落'], ['🍜', '吃顿好的'], ['🛋️', '宅家充电']
+      ]
+    },
+    {
+      id: 'dinner',
+      label: '晚上吃什么',
+      eyebrow: 'LUCKY WHEEL · DINNER',
+      subtitle: '今晚吃什么？让转盘替你拿主意。',
+      defaults: [
+        ['🍣', '寿司'], ['🍲', '火锅'], ['🍜', '拉面'], ['🍕', '披萨'],
+        ['🍛', '咖喱饭'], ['🥩', '烤肉'], ['🥗', '轻食沙拉'], ['🍔', '汉堡薯条']
+      ]
+    },
+    {
+      id: 'weekend',
+      label: '周末去哪',
+      eyebrow: 'LUCKY WHEEL · WEEKEND',
+      subtitle: '周末去哪儿？把路线交给一点灵感。',
+      defaults: [
+        ['🌊', '海边'], ['⛰️', '山里'], ['🏮', '古镇'], ['🎨', '看展'],
+        ['⛺', '露营'], ['☕', '咖啡馆'], ['🌿', '植物园'], ['🎡', '游乐园']
+      ]
+    }
+  ];
+  const PRESET_MAP = new Map(PRESETS.map(p => [p.id, p]));
+
+  const ICONS = {
+    soundOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.2l4.3 3.6V5.9L7.2 9.5H4Z"/><path d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path d="M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>',
+    soundOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.2l4.3 3.6V5.9L7.2 9.5H4Z"/><path d="m16 9.5 4.5 5M20.5 9.5l-4.5 5"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 14.1A8.4 8.4 0 0 1 9.9 3.8 8.4 8.4 0 1 0 20.2 14.1Z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6"/></svg>',
+    spin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.6 12a7.6 7.6 0 1 1-2.23-5.37"/><path d="M19.6 4.6v5h-5"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.4 12a7.6 7.6 0 1 0 2.23-5.37"/><path d="M4.4 4.6v5h5"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    minus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M8.4 12h7.2"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.6 4.2 4.2L19 7"/></svg>'
+  };
+
+  /* ========================================================================
+     Helpers
+     ======================================================================== */
+  const $ = (id) => document.getElementById(id);
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const mod = (value, n) => ((value % n) + n) % n;
+
+  function uid() {
+    return 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + Math.random().toString(36).slice(2, 5);
+  }
+
+  function stripControl(value) {
+    return String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ');
+  }
+
+  function limitLabel(value) {
+    return Array.from(stripControl(value)).slice(0, LABEL_MAX).join('');
+  }
+
+  function normalizeLabel(value) {
+    return limitLabel(value).trim();
+  }
+
+  function displayLabel(item) {
+    const label = item && typeof item.label === 'string' ? item.label.trim() : '';
+    return label || '新选项';
+  }
+
+  function cleanEmoji(value) {
+    if (typeof value !== 'string') return '✨';
+    const glyphs = Array.from(value.replace(/\s+/g, '')).slice(0, 4).join('');
+    return glyphs || '✨';
+  }
+
+  function cloneItems(items) {
+    return items.map(item => ({ id: item.id, emoji: item.emoji, label: item.label }));
+  }
+
+  function makeItem(emoji, label) {
+    return { id: uid(), emoji: cleanEmoji(emoji), label: limitLabel(label) };
+  }
+
+  function makeDefaultItems(preset) {
+    return preset.defaults.map(([emoji, label]) => makeItem(emoji, label));
+  }
+
+  const defaultListsCache = new Map();
+  function defaultSignature(presetId) {
+    if (!defaultListsCache.has(presetId)) {
+      defaultListsCache.set(presetId, PRESET_MAP.get(presetId).defaults.map(([emoji, label]) => emoji + '|' + label).join('¦'));
+    }
+    return defaultListsCache.get(presetId);
+  }
+
+  function itemsSignature(items) {
+    return items.map(item => item.emoji + '|' + normalizeLabel(item.label)).join('¦');
+  }
+
+  function isDefaultList() {
+    return itemsSignature(currentItems()) === defaultSignature(state.presetId);
+  }
+
+  function randomInt(n) {
+    if (n <= 1) return 0;
+    try {
+      const limit = Math.floor(0x100000000 / n) * n;
+      const buf = new Uint32Array(1);
+      let value;
+      do { crypto.getRandomValues(buf); value = buf[0]; } while (value >= limit);
+      return value % n;
+    } catch (err) {
+      return Math.floor(Math.random() * n);
+    }
+  }
+
+  function normalizeAngle(angle) {
+    return mod(angle + Math.PI, TAU) - Math.PI;
+  }
+
+  /* ========================================================================
+     DOM
+     ======================================================================== */
+  const html = document.documentElement;
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  const segmented = $('segmented');
+  const segThumb = $('segThumb');
+  const segments = Array.from(segmented.querySelectorAll('.segment'));
+  const soundBtn = $('soundBtn');
+  const themeBtn = $('themeBtn');
+  const eyebrowEl = $('eyebrow');
+  const subtitleEl = $('subtitle');
+  const wheelArea = $('wheelArea');
+  const wheelFace = $('wheelFace');
+  const canvas = $('wheelCanvas');
+  const ctx = canvas.getContext('2d');
+  const wheelTags = $('wheelTags');
+  const hubButton = $('hubButton');
+  const hubContent = $('hubContent');
+  const pointerEl = $('pointer');
+  const recentsEl = $('recents');
+  const recentsList = $('recentsList');
+  const optionsCard = $('optionsCard');
+  const optionList = $('optionList');
+  const countBadge = $('countBadge');
+  const resetBtn = $('resetBtn');
+  const addBtn = $('addBtn');
+  const toastEl = $('toast');
+  const toastMessage = $('toastMessage');
+  const toastAction = $('toastAction');
+  const liveEl = $('liveRegion');
+
+  /* ========================================================================
+     Persistent state
+     ======================================================================== */
+  let state = loadState();
+  let reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let dpr = 0;
+
+  let visualAngle = 0;
+  let bakedAngle = 0;
+  let angularVelocity = 0;
+  let motion = null;
+  let drag = null;
+  let winnerIndex = null;
+  let rafId = null;
+  let lastWedge = null;
+  let lastTickAt = 0;
+  let lastPointerBumpAt = 0;
+  let saveTimer = null;
+  let announceTimer = null;
+  let tagItems = [];
+  let tagRadius = 0;
+  let tagsSignature = '';
+
+  function loadState() {
+    const lists = {};
+    for (const preset of PRESETS) lists[preset.id] = makeDefaultItems(preset);
+
+    let raw = null;
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) raw = JSON.parse(stored);
+    } catch (err) { raw = null; }
+
+    let presetId = 'day';
+    let sound = true;
+    let themeMode = 'auto';
+    let history = [];
+
+    if (raw && typeof raw === 'object') {
+      if (raw.lists && typeof raw.lists === 'object') {
+        for (const preset of PRESETS) {
+          const stored = raw.lists[preset.id];
+          if (!Array.isArray(stored) || stored.length < MIN_OPTIONS) continue;
+          const seen = new Set();
+          const cleaned = [];
+          for (const entry of stored.slice(0, MAX_OPTIONS)) {
+            if (!entry || typeof entry !== 'object') continue;
+            let id = typeof entry.id === 'string' && entry.id ? entry.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 48) : '';
+            if (!id || seen.has(id)) id = uid();
+            seen.add(id);
+            cleaned.push({
+              id,
+              emoji: cleanEmoji(entry.emoji),
+              label: normalizeLabel(entry.label) || '新选项'
+            });
+          }
+          if (cleaned.length >= MIN_OPTIONS) lists[preset.id] = cleaned;
+        }
+      }
+      if (PRESET_MAP.has(raw.preset)) presetId = raw.preset;
+      if (typeof raw.sound === 'boolean') sound = raw.sound;
+      if (raw.theme === 'light' || raw.theme === 'dark' || raw.theme === 'auto') themeMode = raw.theme;
+      if (Array.isArray(raw.history)) {
+        history = raw.history.slice(0, 5).map(entry => {
+          if (!entry || typeof entry !== 'object') return null;
+          const label = normalizeLabel(entry.label);
+          if (!label) return null;
+          return {
+            emoji: cleanEmoji(entry.emoji),
+            label,
+            preset: PRESET_MAP.has(entry.preset) ? entry.preset : 'day',
+            at: Number.isFinite(entry.at) ? entry.at : Date.now()
+          };
+        }).filter(Boolean);
+      }
+    }
+
+    return { presetId, sound, themeMode, lists, history };
+  }
+
+  function snapshotStateForSave() {
+    const lists = {};
+    for (const preset of PRESETS) lists[preset.id] = state.lists[preset.id].map(item => ({ id: item.id, emoji: item.emoji, label: item.label }));
+    return {
+      preset: state.presetId,
+      sound: state.sound,
+      theme: state.themeMode,
+      lists,
+      history: state.history.slice(0, 5)
+    };
+  }
+
+  function saveNow() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshotStateForSave())); } catch (err) { /* storage is optional */ }
+  }
+
+  function scheduleSave() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { saveTimer = null; saveNow(); }, 160);
+  }
+
+  function currentPreset() { return PRESET_MAP.get(state.presetId); }
+  function currentItems() { return state.lists[state.presetId]; }
+
+  /* ========================================================================
+     Theme & sound buttons
+     ======================================================================== */
+  const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const AudioCtor = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+  let masterGain = null;
+
+  function resolvedTheme() {
+    if (state.themeMode === 'light' || state.themeMode === 'dark') return state.themeMode;
+    return colorSchemeQuery.matches ? 'dark' : 'light';
+  }
+
+  function applyTheme() {
+    const theme = resolvedTheme();
+    html.dataset.theme = theme;
+    html.style.colorScheme = theme;
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#08080b' : '#f5f5f7');
+    const nextLabel = theme === 'dark' ? '切换到浅色模式' : '切换到深色模式';
+    themeBtn.innerHTML = theme === 'dark' ? ICONS.sun : ICONS.moon;
+    themeBtn.setAttribute('aria-label', nextLabel);
+    themeBtn.title = nextLabel;
+    /* Optional native bridge: the Android WebView wrapper keeps system bars in sync. */
+    if (window.AndroidHost && typeof window.AndroidHost.setTheme === 'function') {
+      try { window.AndroidHost.setTheme(theme === 'dark'); } catch (err) {}
+    }
+  }
+
+  function updateSoundButton() {
+    soundBtn.innerHTML = state.sound ? ICONS.soundOn : ICONS.soundOff;
+    soundBtn.setAttribute('aria-pressed', String(state.sound));
+    soundBtn.setAttribute('aria-label', state.sound ? '关闭音效' : '开启音效');
+    soundBtn.title = state.sound ? '关闭音效' : '开启音效';
+    if (!AudioCtor) {
+      soundBtn.disabled = true;
+      soundBtn.title = '此浏览器不支持音效';
+      soundBtn.setAttribute('aria-label', '此浏览器不支持音效');
+    }
+  }
+
+  function ensureAudio() {
+    if (!AudioCtor) return null;
+    try {
+      if (!audioCtx) {
+        audioCtx = new AudioCtor();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = .72;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function playTone(freq, options = {}) {
+    if (!state.sound) return;
+    const audio = ensureAudio();
+    if (!audio) return;
+    const {
+      type = 'sine', dur = .2, gain = .03, when = 0, freqEnd = freq, attack = .008
+    } = options;
+    const t0 = audio.currentTime + Math.max(0, when) + .004;
+    const osc = audio.createOscillator();
+    const env = audio.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (freqEnd !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t0 + dur);
+    env.gain.setValueAtTime(.0001, t0);
+    env.gain.exponentialRampToValueAtTime(Math.max(.0002, gain), t0 + Math.min(attack, dur * .4));
+    env.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    osc.connect(env);
+    env.connect(masterGain);
+    osc.start(t0);
+    osc.stop(t0 + dur + .04);
+  }
+
+  function playTick(intensity) {
+    if (!state.sound) return;
+    const level = clamp(intensity, 0, 1);
+    playTone(880 + Math.random() * 70, { type: 'triangle', dur: .052, gain: .014 + .012 * level, freqEnd: 420 });
+    playTone(1800, { type: 'sine', dur: .018, gain: .004 + .003 * level });
+  }
+
+  function playChime() {
+    if (!state.sound) return;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, index) => {
+      playTone(freq, { type: 'sine', dur: 1.05 - index * .08, gain: .048 - index * .006, when: index * .075 });
+      playTone(freq * 2, { type: 'sine', dur: .42, gain: .009, when: index * .075 });
+    });
+    playTone(261.63, { type: 'sine', dur: 1.1, gain: .018, when: 0 });
+  }
+
+  function playToggleOn() {
+    playTone(783.99, { dur: .18, gain: .028 });
+    playTone(1174.66, { dur: .32, gain: .022, when: .075 });
+  }
+
+  function vibrate(ms) {
+    if (!state.sound) return;
+    try { if (typeof navigator.vibrate === 'function') navigator.vibrate(ms); } catch (err) {}
+  }
+
+  function announce(message) {
+    if (!message) return;
+    liveEl.textContent = '';
+    if (announceTimer) clearTimeout(announceTimer);
+    announceTimer = setTimeout(() => {
+      liveEl.textContent = message;
+      announceTimer = null;
+    }, 40);
+  }
+
+  /* ========================================================================
+     Small UI animations
+     ======================================================================== */
+  const liveAnimations = new WeakMap();
+  function animateOnce(el, frames, options) {
+    if (!el || typeof el.animate !== 'function') return null;
+    const previous = liveAnimations.get(el);
+    if (previous) { try { previous.cancel(); } catch (err) {} }
+    const anim = el.animate(frames, options);
+    liveAnimations.set(el, anim);
+    return anim;
+  }
+
+  function fadeSwap(el, distance, duration = 240) {
+    if (!el) return;
+    if (reduceMotion) {
+      animateOnce(el, [{ opacity: .25 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
+      return;
+    }
+    animateOnce(el, [
+      { opacity: 0, transform: `translateY(${distance}px)` },
+      { opacity: 1, transform: 'translateY(0)' }
+    ], { duration, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+  }
+
+  function pulseHubResult() {
+    if (!hubContent) return;
+    if (reduceMotion) {
+      animateOnce(hubContent, [{ opacity: .35 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+      return;
+    }
+    animateOnce(hubContent, [
+      { transform: 'scale(.86)', opacity: .55 },
+      { transform: 'scale(1.035)', opacity: 1, offset: .62 },
+      { transform: 'scale(1)', opacity: 1 }
+    ], { duration: 440, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+  }
+
+  function bumpPointer(strength) {
+    if (reduceMotion) return;
+    const s = clamp(strength, .3, 1);
+    animateOnce(pointerEl, [
+      { transform: 'translateX(-50%) translateY(0) scale(1)' },
+      { transform: `translateX(-50%) translateY(${-1.5 * s}px) scale(1.012, .988)` },
+      { transform: 'translateX(-50%) translateY(0) scale(1)' }
+    ], { duration: 110, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+  }
+
+  function pulsePointerSettle() {
+    if (reduceMotion) return;
+    animateOnce(pointerEl, [
+      { transform: 'translateX(-50%) translateY(0) scale(1)' },
+      { transform: 'translateX(-50%) translateY(1.5px) scale(1.07)' },
+      { transform: 'translateX(-50%) translateY(0) scale(1)' }
+    ], { duration: 360, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+  }
+
+  /* ========================================================================
+     Canvas rendering
+     ======================================================================== */
+  function sizeCanvas() {
+    const next = clamp(window.devicePixelRatio || 1, 1, 3);
+    if (next !== dpr) {
+      dpr = next;
+      canvas.width = Math.round(VIEW * dpr);
+      canvas.height = Math.round(VIEW * dpr);
+    }
+    drawWheel();
+  }
+
+  function traceWedge(context, center, half) {
+    context.beginPath();
+    context.moveTo(CX, CY);
+    context.arc(CX, CY, DRAW_R, center - half, center + half);
+    context.closePath();
+  }
+
+  /* Labels are real DOM text, kept horizontal while they orbit with the wheel.
+     This stays crisp at every size and means a resting wheel never shows
+     upside-down words. */
+  function ensureWheelTags() {
+    const items = currentItems();
+    const n = items.length;
+    if (!n) {
+      wheelTags.replaceChildren();
+      tagItems = [];
+      tagsSignature = '';
+      return;
+    }
+    const width = wheelArea.clientWidth || 620;
+    const signature = items.map(item => item.id + '|' + cleanEmoji(item.emoji) + '|' + displayLabel(item)).join('¦')
+      + '#' + winnerIndex + '#' + Math.round(width * 10) + '#' + state.presetId;
+    if (signature === tagsSignature) {
+      updateTagPositions();
+      return;
+    }
+    tagsSignature = signature;
+
+    let base = clamp(width * .0335, 11.2, 17.6);
+    if (n >= 9) base *= .93;
+    if (n >= 11) base *= .93;
+    const factor = n >= 11 ? .342 : n >= 9 ? .334 : .324;
+    tagRadius = width * factor;
+    const allowed = Math.max(42, 2 * tagRadius * Math.sin(Math.PI / n) * .9);
+    const step = TAU / n;
+
+    const naturalAt = (text, size) => {
+      ctx.save();
+      ctx.font = '600 ' + size + 'px ' + LABEL_FONT_STACK;
+      const measured = ctx.measureText(text).width;
+      ctx.restore();
+      return measured + size * 1.44;
+    };
+
+    wheelTags.replaceChildren();
+    tagItems = [];
+    const mutedEls = [];
+    items.forEach((item, index) => {
+      const label = displayLabel(item);
+      let size = base;
+      let wrapped = false;
+      if (naturalAt(label, size) > allowed) {
+        const smaller = size * .86;
+        if (naturalAt(label, smaller) <= allowed) size = smaller;
+        else wrapped = true;
+      }
+
+      const tag = document.createElement('span');
+      tag.className = 'wheel-tag';
+      tag.style.fontSize = size.toFixed(2) + 'px';
+      if (wrapped) {
+        tag.classList.add('is-wrapped');
+        tag.style.setProperty('--tag-text-max', Math.max(20, allowed - 1).toFixed(1) + 'px');
+      }
+      const emoji = document.createElement('span');
+      emoji.className = 'tag-emoji';
+      emoji.textContent = cleanEmoji(item.emoji);
+      const text = document.createElement('span');
+      text.className = 'tag-text';
+      text.textContent = label;
+      tag.append(emoji, text);
+
+      if (winnerIndex !== null) {
+        if (index === winnerIndex) tag.classList.add('is-winner');
+        else {
+          tag.classList.add('is-muted');
+          mutedEls.push(tag);
+        }
+      }
+      wheelTags.append(tag);
+      tagItems.push({ el: tag, offset: index * step });
+    });
+    updateTagPositions();
+
+    if (winnerIndex !== null && !reduceMotion) {
+      mutedEls.forEach(el => {
+        animateOnce(el, [{ opacity: 1 }, { opacity: .58 }], { duration: 300, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+      });
+    }
+  }
+
+  function updateTagPositions() {
+    for (const tag of tagItems) {
+      const theta = visualAngle + tag.offset;
+      tag.el.style.transform = 'translate(-50%, -50%) rotate(' + theta + 'rad) translateY(' + (-tagRadius) + 'px) rotate(' + (-theta) + 'rad)';
+    }
+  }
+
+  function drawWheel() {
+    if (!ctx) return;
+    const items = currentItems();
+    const n = items.length;
+    if (!n) return;
+    const step = TAU / n;
+    const half = step / 2;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, VIEW, VIEW);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(CX, CY, FACE_R, 0, TAU);
+    ctx.clip();
+
+    /* Soft base fill so there is never a gap at the rim while rotating. */
+    ctx.fillStyle = PALETTE[0].light;
+    ctx.fillRect(0, 0, VIEW, VIEW);
+
+    /* Wedges: a gentle radial gradient gives each slice depth without noise. */
+    for (let i = 0; i < n; i += 1) {
+      const center = i * step - Math.PI / 2 + bakedAngle;
+      const pal = PALETTE[i % PALETTE.length];
+      traceWedge(ctx, center, half);
+      const grad = ctx.createRadialGradient(CX, CY, 92, CX, CY, DRAW_R);
+      grad.addColorStop(0, pal.light);
+      grad.addColorStop(.58, pal.base);
+      grad.addColorStop(1, pal.deep);
+      ctx.fillStyle = grad;
+      ctx.fill();
+    }
+
+    /* Hairline white separators, like inlaid lines between tiles. */
+    for (let i = 0; i < n; i += 1) {
+      const angle = i * step - half - Math.PI / 2 + bakedAngle;
+      ctx.beginPath();
+      ctx.moveTo(CX + Math.cos(angle) * 96, CY + Math.sin(angle) * 96);
+      ctx.lineTo(CX + Math.cos(angle) * DRAW_R, CY + Math.sin(angle) * DRAW_R);
+      ctx.strokeStyle = 'rgba(255, 255, 255, .82)';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    /* Winner emphasis: quiet the other slices, then trace the chosen one in white light. */
+    if (winnerIndex !== null && winnerIndex >= 0 && winnerIndex < n) {
+      const veil = html.dataset.theme === 'dark' ? 'rgba(8, 8, 12, .22)' : 'rgba(248, 248, 251, .25)';
+      for (let i = 0; i < n; i += 1) {
+        if (i === winnerIndex) continue;
+        const mutedCenter = i * step - Math.PI / 2 + bakedAngle;
+        traceWedge(ctx, mutedCenter, half);
+        ctx.fillStyle = veil;
+        ctx.fill();
+      }
+
+      const center = winnerIndex * step - Math.PI / 2 + bakedAngle;
+      ctx.save();
+      traceWedge(ctx, center, half);
+      ctx.strokeStyle = 'rgba(255, 255, 255, .92)';
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.shadowColor = 'rgba(255, 255, 255, .7)';
+      ctx.shadowBlur = 13;
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(CX, CY, FACE_R - 6, center - half + .012, center + half - .012);
+      ctx.strokeStyle = 'rgba(255, 255, 255, .96)';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(255, 255, 255, .85)';
+      ctx.shadowBlur = 16;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* A final glassy edge ring catches the light at the rim. */
+    ctx.beginPath();
+    ctx.arc(CX, CY, FACE_R - 2.5, 0, TAU);
+    ctx.strokeStyle = 'rgba(255, 255, 255, .26)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.restore();
+    ensureWheelTags();
+  }
+
+  function updateCanvasLabel() {
+    const items = currentItems();
+    const names = items.map(displayLabel).join('、');
+    canvas.setAttribute('aria-label', '转盘，共 ' + items.length + ' 个选项：' + names);
+  }
+
+  function applyRotation() {
+    canvas.style.transform = 'rotate(' + (visualAngle - bakedAngle) + 'rad)';
+    updateTagPositions();
+  }
+
+  /* ========================================================================
+     Geometry helpers
+     ======================================================================== */
+  function wedgeIndexAt(angle, n) {
+    const step = TAU / n;
+    return mod(Math.round(-angle / step), n);
+  }
+
+  /* Closest rotation equivalent to base (aligned to a wedge centre), near `near`. */
+  function alignedCenterNearest(index, n, near) {
+    const base = -index * (TAU / n);
+    return base + TAU * Math.round((near - base) / TAU);
+  }
+
+  /* Aligned rotation at least `bound` ahead (dir=1) or behind (dir=-1). */
+  function alignedTargetBeyond(index, n, bound, dir) {
+    const base = -index * (TAU / n);
+    const k = dir >= 0
+      ? Math.ceil((bound - base) / TAU - 1e-9)
+      : Math.floor((bound - base) / TAU + 1e-9);
+    return base + k * TAU;
+  }
+
+  /* ========================================================================
+     Hub states
+     ======================================================================== */
+  function renderHub(mode) {
+    hubContent.replaceChildren();
+    hubContent.className = 'hub-content';
+
+    if (mode === 'spinning') {
+      const spinner = document.createElement('span');
+      spinner.className = 'hub-spinner';
+      spinner.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.className = 'hub-label';
+      label.textContent = '转动中';
+      hubContent.append(spinner, label);
+      hubButton.setAttribute('aria-label', '转动中，点按可重新选择');
+      return;
+    }
+
+    if (mode === 'dragging') {
+      hubContent.classList.add('is-dragging');
+      const label = document.createElement('span');
+      label.className = 'hub-label';
+      label.textContent = '松手揭晓';
+      hubContent.append(label);
+      hubButton.setAttribute('aria-label', '松手揭晓');
+      return;
+    }
+
+    if (mode === 'result' && winnerIndex !== null) {
+      const item = currentItems()[winnerIndex];
+      if (item) {
+        const wrap = document.createElement('span');
+        wrap.className = 'hub-result';
+        const emoji = document.createElement('span');
+        emoji.className = 'hub-emoji';
+        emoji.setAttribute('aria-hidden', 'true');
+        emoji.textContent = cleanEmoji(item.emoji);
+        const label = document.createElement('span');
+        label.className = 'hub-result-label';
+        label.textContent = displayLabel(item);
+        wrap.append(emoji, label);
+        hubContent.append(wrap);
+        hubButton.setAttribute('aria-label', '再转一次，当前结果：' + displayLabel(item));
+        return;
+      }
+    }
+
+    const icon = document.createElement('span');
+    icon.className = 'hub-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = ICONS.spin;
+    const label = document.createElement('span');
+    label.className = 'hub-label';
+    label.textContent = '转一下';
+    hubContent.append(icon, label);
+    hubButton.setAttribute('aria-label', '转一下，转动转盘');
+  }
+
+  /* ========================================================================
+     Options list
+     ======================================================================== */
+  function templateButton(button, icon, text, label) {
+    button.innerHTML = icon;
+    const span = document.createElement('span');
+    span.textContent = text;
+    button.append(span);
+    if (label) button.setAttribute('aria-label', label);
+  }
+
+  function updateStaticButtons() {
+    templateButton(resetBtn, ICONS.reset, '重置', '重置为默认选项');
+    templateButton(addBtn, ICONS.plus, '添加选项');
+    resetBtn.disabled = isDefaultList();
+    const items = currentItems();
+    resetBtn.title = resetBtn.disabled ? '当前已是默认选项' : '恢复默认选项';
+    addBtn.disabled = items.length >= MAX_OPTIONS;
+    addBtn.title = addBtn.disabled ? '最多添加 ' + MAX_OPTIONS + ' 个选项' : '添加一个选项';
+  }
+
+  function updateMeta() {
+    const items = currentItems();
+    countBadge.textContent = String(items.length);
+    countBadge.title = '共 ' + items.length + ' 个选项';
+    updateStaticButtons();
+    updateCanvasLabel();
+  }
+
+  function renderOptions() {
+    const items = currentItems();
+    optionList.replaceChildren();
+    items.forEach((item, index) => {
+      const row = document.createElement('li');
+      row.className = 'option-row';
+      row.dataset.id = item.id;
+
+      const swatch = document.createElement('span');
+      swatch.className = 'row-swatch';
+      swatch.setAttribute('aria-hidden', 'true');
+      swatch.style.setProperty('--swatch', PALETTE[index % PALETTE.length].base);
+
+      const input = document.createElement('input');
+      input.className = 'option-input';
+      input.type = 'text';
+      input.value = item.label;
+      input.maxLength = LABEL_MAX;
+      input.placeholder = '输入选项';
+      input.autocomplete = 'off';
+      input.autocapitalize = 'off';
+      input.spellcheck = false;
+      input.setAttribute('enterkeyhint', 'done');
+      input.setAttribute('aria-label', '选项 ' + (index + 1));
+      input.dataset.id = item.id;
+
+      const mark = document.createElement('span');
+      mark.className = 'winner-mark';
+      mark.setAttribute('aria-hidden', 'true');
+      mark.innerHTML = ICONS.check;
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'remove-button';
+      remove.dataset.action = 'remove';
+      remove.dataset.id = item.id;
+      remove.disabled = items.length <= MIN_OPTIONS;
+      remove.innerHTML = ICONS.minus;
+      const removeLabel = remove.disabled
+        ? '至少保留 ' + MIN_OPTIONS + ' 个选项'
+        : '删除选项：' + displayLabel(item);
+      remove.setAttribute('aria-label', removeLabel);
+      remove.title = remove.disabled ? '至少保留 ' + MIN_OPTIONS + ' 个选项' : '删除这个选项';
+
+      row.append(swatch, input, mark, remove);
+      optionList.append(row);
+    });
+    updateMeta();
+  }
+
+  function updateWinnerRow() {
+    const rows = optionList.querySelectorAll('.option-row');
+    rows.forEach((row, index) => {
+      const active = winnerIndex !== null && index === winnerIndex;
+      row.classList.toggle('is-winner', active);
+    });
+  }
+
+  function updateRemoveLabels() {
+    const items = currentItems();
+    optionList.querySelectorAll('.remove-button').forEach((button, index) => {
+      if (button.disabled) return;
+      const item = items[index];
+      button.setAttribute('aria-label', '删除选项：' + (item ? displayLabel(item) : '选项'));
+    });
+  }
+
+  function refreshListMeta() {
+    const items = currentItems();
+    countBadge.textContent = String(items.length);
+    resetBtn.disabled = isDefaultList();
+    resetBtn.title = resetBtn.disabled ? '当前已是默认选项' : '恢复默认选项';
+    addBtn.disabled = items.length >= MAX_OPTIONS;
+    addBtn.title = addBtn.disabled ? '最多添加 ' + MAX_OPTIONS + ' 个选项' : '添加一个选项';
+    updateCanvasLabel();
+  }
+
+  /* ========================================================================
+     Preset navigation
+     ======================================================================== */
+  function moveThumb(instant = false) {
+    const active = segments.find(btn => btn.dataset.preset === state.presetId);
+    if (!active) return;
+    if (instant) segThumb.style.transition = 'none';
+    const containerRect = segmented.getBoundingClientRect();
+    const buttonRect = active.getBoundingClientRect();
+    segThumb.style.transform = 'translate3d(' + (buttonRect.left - containerRect.left) + 'px, 0, 0)';
+    if (instant) {
+      void segThumb.offsetWidth;
+      segThumb.style.transition = '';
+    }
+  }
+
+  function updatePresetCopy() {
+    const preset = currentPreset();
+    eyebrowEl.textContent = preset.eyebrow;
+    subtitleEl.textContent = preset.subtitle;
+    document.title = 'Lucky 转盘 · ' + preset.label;
+    segments.forEach(button => {
+      const active = button.dataset.preset === state.presetId;
+      button.setAttribute('aria-checked', String(active));
+      button.tabIndex = active ? 0 : -1;
+    });
+    moveThumb();
+  }
+
+  function selectPreset(id, options = {}) {
+    if (!PRESET_MAP.has(id) || id === state.presetId) return;
+    hideToast();
+    cancelInteractionForDataChange();
+    state.presetId = id;
+    winnerIndex = null;
+    updatePresetCopy();
+    renderOptions();
+    renderHub('idle');
+    drawWheel();
+    applyRotation();
+    saveNow();
+
+    if (options.animate !== false) {
+      fadeSwap(subtitleEl, 4, 240);
+      fadeSwap(eyebrowEl, 0, 220);
+      const preset = currentPreset();
+      if (reduceMotion) {
+        animateOnce(wheelFace, [{ opacity: .45 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+      } else {
+        animateOnce(wheelFace, [
+          { opacity: .35, transform: 'scale(.965)' },
+          { opacity: 1, transform: 'scale(1)' }
+        ], { duration: 300, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+        fadeSwap(optionList, 6, 260);
+      }
+      announce('已切换至「' + preset.label + '」，共 ' + currentItems().length + ' 个选项');
+    }
+  }
+
+  /* ========================================================================
+     Recents & toast
+     ======================================================================== */
+  function renderRecents() {
+    const recent = state.history.slice(0, 3);
+    recentsList.replaceChildren();
+    recent.forEach(entry => {
+      const chip = document.createElement('span');
+      chip.className = 'recent-chip';
+      chip.title = '最近转出：' + entry.label;
+      const emoji = document.createElement('span');
+      emoji.className = 'chip-emoji';
+      emoji.setAttribute('aria-hidden', 'true');
+      emoji.textContent = cleanEmoji(entry.emoji);
+      const label = document.createElement('span');
+      label.textContent = entry.label;
+      chip.append(emoji, label);
+      recentsList.append(chip);
+    });
+    recentsEl.hidden = recent.length === 0;
+  }
+
+  const toastState = { visible: false, timer: null, remaining: 6000, startedAt: 0, action: null };
+  const TOAST_MS = 6000;
+
+  function clearToastTimer() {
+    if (toastState.timer) { clearTimeout(toastState.timer); toastState.timer = null; }
+  }
+
+  function armToastTimer(ms) {
+    clearToastTimer();
+    toastState.remaining = ms;
+    toastState.startedAt = performance.now();
+    toastState.timer = setTimeout(() => hideToast(), ms);
+  }
+
+  function pauseToastTimer() {
+    if (!toastState.visible || !toastState.timer) return;
+    clearToastTimer();
+    const elapsed = performance.now() - toastState.startedAt;
+    toastState.remaining = Math.max(900, toastState.remaining - elapsed);
+  }
+
+  function resumeToastTimer() {
+    if (!toastState.visible) return;
+    if (toastState.timer) return;
+    armToastTimer(toastState.remaining);
+  }
+
+  function showToast(message, actionLabel, onAction) {
+    toastMessage.textContent = message;
+    toastAction.textContent = actionLabel || '撤销';
+    toastAction.hidden = !onAction;
+    toastState.action = onAction || null;
+    toastState.visible = true;
+    toastEl.classList.add('is-visible');
+    toastEl.setAttribute('aria-hidden', 'false');
+    armToastTimer(TOAST_MS);
+  }
+
+  function hideToast() {
+    clearToastTimer();
+    if (!toastState.visible && !toastEl.classList.contains('is-visible')) {
+      toastState.action = null;
+      return;
+    }
+    toastState.visible = false;
+    toastState.action = null;
+    toastEl.classList.remove('is-visible');
+    toastEl.setAttribute('aria-hidden', 'true');
+  }
+
+  /* ========================================================================
+     Spring physics
+     ======================================================================== */
+  function springAt(m, elapsed) {
+    const { from, target, v0, omega, zeta } = m;
+    const x0 = from - target;
+    let x;
+    let v;
+    if (Math.abs(zeta - 1) < 1e-4) {
+      const decay = Math.exp(-omega * elapsed);
+      const b = v0 + omega * x0;
+      x = decay * (x0 + b * elapsed);
+      v = decay * (v0 - omega * b * elapsed);
+    } else {
+      const a = zeta * omega;
+      const wd = omega * Math.sqrt(1 - zeta * zeta);
+      const decay = Math.exp(-a * elapsed);
+      const cos = Math.cos(wd * elapsed);
+      const sin = Math.sin(wd * elapsed);
+      const b = (v0 + a * x0) / wd;
+      x = decay * (x0 * cos + b * sin);
+      v = decay * ((-a * x0 + b * wd) * cos + (-a * b - x0 * wd) * sin);
+    }
+    return { pos: target + x, vel: v };
+  }
+
+  function startMotion(target, v0, omega, zeta, source) {
+    motion = {
+      from: visualAngle,
+      target,
+      v0,
+      omega,
+      zeta,
+      source,
+      start: performance.now(),
+      presetId: state.presetId
+    };
+    angularVelocity = v0;
+    winnerIndex = null;
+    updateWinnerRow();
+    drawWheel();
+    renderHub('spinning');
+    lastWedge = wedgeIndexAt(visualAngle, currentItems().length);
+    if (Math.abs(target - visualAngle) < .0012 && Math.abs(v0) < .02) {
+      settleMotion();
+      return;
+    }
+    ensureFrame();
+  }
+
+  function ensureFrame() {
+    if (rafId === null) rafId = requestAnimationFrame(onFrame);
+  }
+
+  function cancelFrame() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function onFrame(now) {
+    rafId = null;
+
+    if (drag) {
+      if (drag.moved) {
+        applyRotation();
+        handleWedgeCross(now, dragVelocityAt(now));
+        rafId = requestAnimationFrame(onFrame);
+      }
+      return;
+    }
+
+    if (!motion) return;
+    const current = motion;
+    const elapsed = Math.max(0, (now - current.start) / 1000);
+    const sample = springAt(current, elapsed);
+    visualAngle = sample.pos;
+    angularVelocity = sample.vel;
+    applyRotation();
+    handleWedgeCross(now, sample.vel);
+
+    const error = Math.abs(sample.pos - current.target);
+    const speed = Math.abs(sample.vel);
+    if (elapsed > .05 && ((error < .0045 && speed < .035) || (error < .0005 && speed < .005))) {
+      settleMotion();
+      return;
+    }
+    rafId = requestAnimationFrame(onFrame);
+  }
+
+  function handleWedgeCross(now, velocity) {
+    const items = currentItems();
+    const n = items.length;
+    if (!n) return;
+    const index = wedgeIndexAt(visualAngle, n);
+    if (index === lastWedge) return;
+    lastWedge = index;
+
+    const speed = Math.abs(velocity);
+    if (state.sound && now - lastTickAt >= 26) {
+      lastTickAt = now;
+      playTick(clamp(speed / 9, 0, 1));
+    }
+    if (!reduceMotion && speed < 8.5 && now - lastPointerBumpAt >= 58) {
+      lastPointerBumpAt = now;
+      bumpPointer(.4 + clamp(speed / 12, 0, .6));
+    }
+  }
+
+  function clearWinnerVisuals() {
+    winnerIndex = null;
+    updateWinnerRow();
+    drawWheel();
+  }
+
+  function settleMotion() {
+    const settled = motion;
+    if (!settled) return;
+    motion = null;
+    cancelFrame();
+    const items = currentItems();
+    const n = items.length;
+    const rawTarget = settled.target;
+    const index = wedgeIndexAt(rawTarget, n);
+    angularVelocity = 0;
+    winnerIndex = index;
+    lastWedge = index;
+    visualAngle = normalizeAngle(rawTarget);
+    bakedAngle = visualAngle;
+    applyRotation();
+    drawWheel();
+    updateWinnerRow();
+    renderHub('result');
+
+    const item = items[index];
+    if (item) {
+      state.history.unshift({
+        emoji: cleanEmoji(item.emoji),
+        label: displayLabel(item),
+        preset: state.presetId,
+        at: Date.now()
+      });
+      state.history = state.history.slice(0, 5);
+      saveNow();
+      renderRecents();
+      announce('转盘选中了：' + displayLabel(item));
+    }
+
+    pulseHubResult();
+    pulsePointerSettle();
+    playChime();
+    vibrate(12);
+  }
+
+  function cancelInteractionForDataChange() {
+    cancelFrame();
+    if (drag) {
+      try { wheelFace.releasePointerCapture(drag.pointerId); } catch (err) {}
+      drag = null;
+      wheelArea.dataset.dragging = 'false';
+    }
+    motion = null;
+    angularVelocity = 0;
+    winnerIndex = null;
+    updateWinnerRow();
+    lastWedge = null;
+    const restAngle = normalizeAngle(visualAngle);
+    visualAngle = restAngle;
+    bakedAngle = restAngle;
+  }
+
+  function resetInteractionForEdit() {
+    const needsReset = !!(motion || drag || winnerIndex !== null);
+    if (!needsReset) return;
+    cancelInteractionForDataChange();
+    drawWheel();
+    renderHub('idle');
+    applyRotation();
+  }
+
+  /* ========================================================================
+     Spin
+     ======================================================================== */
+  function captureCurrentKinematics() {
+    if (!motion) return false;
+    const now = performance.now();
+    const sample = springAt(motion, Math.max(0, (now - motion.start) / 1000));
+    visualAngle = sample.pos;
+    angularVelocity = sample.vel;
+    motion = null;
+    cancelFrame();
+    return true;
+  }
+
+  function spin() {
+    if (drag) return;
+    ensureAudio();
+    hideToast();
+    const items = currentItems();
+    const n = items.length;
+    if (n < MIN_OPTIONS) return;
+
+    const now = performance.now();
+    let currentVelocity = 0;
+    if (motion) {
+      const sample = springAt(motion, Math.max(0, (now - motion.start) / 1000));
+      visualAngle = sample.pos;
+      currentVelocity = sample.vel;
+    }
+    cancelFrame();
+    motion = null;
+    angularVelocity = currentVelocity;
+
+    const winner = randomInt(n);
+    let dir = 1;
+    let target;
+    let omega;
+    let zeta;
+    let v0 = 0;
+
+    if (reduceMotion) {
+      dir = 1;
+      omega = 6.2;
+      zeta = 1;
+      v0 = 0;
+      target = alignedTargetBeyond(winner, n, visualAngle + .35, dir);
+    } else {
+      const moving = Math.abs(currentVelocity) > .7;
+      dir = moving ? Math.sign(currentVelocity) : 1;
+      v0 = moving ? clamp(currentVelocity, -30, 30) : 0;
+      const turns = 3 + randomInt(3);
+      omega = 2.8;
+      zeta = .94;
+      target = alignedTargetBeyond(winner, n, visualAngle + dir * turns * TAU, dir);
+    }
+
+    clearWinnerVisuals();
+    startMotion(target, v0, omega, zeta, 'button');
+    announce('转盘开始转动');
+  }
+
+  /* ========================================================================
+     Drag / fling
+     ======================================================================== */
+  function pointerAngle(clientX, clientY) {
+    const rect = wheelFace.getBoundingClientRect();
+    return Math.atan2(clientY - (rect.top + rect.height / 2), clientX - (rect.left + rect.width / 2));
+  }
+
+  function dragVelocityAt(now) {
+    if (!drag || drag.samples.length < 2) return 0;
+    const last = drag.samples[drag.samples.length - 1];
+    if (now - last.t > 95) return 0;
+    let first = null;
+    for (let i = drag.samples.length - 2; i >= 0; i -= 1) {
+      const sample = drag.samples[i];
+      if (last.t - sample.t > 120) break;
+      first = sample;
+    }
+    if (!first) return 0;
+    const dt = (last.t - first.t) / 1000;
+    if (dt < .008) return 0;
+    return clamp((last.a - first.a) / dt, -30, 30);
+  }
+
+  function advanceDrag(e, now) {
+    if (!drag) return { delta: 0, angle: 0 };
+    const angle = pointerAngle(e.clientX, e.clientY);
+    let delta = angle - drag.lastAngle;
+    while (delta > Math.PI) delta -= TAU;
+    while (delta < -Math.PI) delta += TAU;
+    drag.lastAngle = angle;
+    drag.totalAngle += delta;
+    drag.samples.push({ t: now, a: drag.totalAngle });
+    while (drag.samples.length > 2 && now - drag.samples[0].t > 140) drag.samples.shift();
+    return { delta, angle };
+  }
+
+  function beginDragVisuals() {
+    if (!drag) return;
+    if (!drag.hadMotion) hideToast();
+    renderHub('dragging');
+    clearWinnerVisuals();
+    ensureFrame();
+  }
+
+  function onFacePointerDown(e) {
+    if (drag) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.isPrimary === false) return;
+    e.preventDefault();
+    ensureAudio();
+
+    const hadMotion = captureCurrentKinematics();
+    if (hadMotion) {
+      hideToast();
+      motion = null;
+      cancelFrame();
+      lastWedge = wedgeIndexAt(visualAngle, currentItems().length);
+      renderHub('dragging');
+      ensureFrame();
+    }
+
+    const now = performance.now();
+    const angle = pointerAngle(e.clientX, e.clientY);
+    drag = {
+      pointerId: e.pointerId,
+      pointerType: e.pointerType,
+      startAngle: visualAngle,
+      lastAngle: angle,
+      totalAngle: 0,
+      samples: [{ t: now, a: 0 }],
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: now,
+      moved: false,
+      hadMotion
+    };
+    wheelArea.dataset.dragging = 'true';
+    try { wheelFace.setPointerCapture(e.pointerId); } catch (err) {}
+    applyRotation();
+  }
+
+  function onFacePointerMove(e) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    e.preventDefault();
+    const now = performance.now();
+    advanceDrag(e, now);
+
+    if (!drag.moved) {
+      const dx = e.clientX - drag.startX;
+      const dy = e.clientY - drag.startY;
+      if (Math.hypot(dx, dy) >= 4) {
+        drag.moved = true;
+        beginDragVisuals();
+      } else {
+        return;
+      }
+    }
+
+    visualAngle = drag.startAngle + drag.totalAngle;
+    angularVelocity = dragVelocityAt(now);
+    applyRotation();
+  }
+
+  function finishDrag(velocity, cancelled) {
+    if (!drag) return;
+    try { if (wheelFace.hasPointerCapture(drag.pointerId)) wheelFace.releasePointerCapture(drag.pointerId); } catch (err) {}
+    drag = null;
+    wheelArea.dataset.dragging = 'false';
+
+    const items = currentItems();
+    const n = items.length;
+    let v = cancelled ? 0 : clamp(velocity, -30, 30);
+
+    if (reduceMotion) {
+      const projected = visualAngle + v * .05;
+      const index = wedgeIndexAt(projected, n);
+      const target = alignedCenterNearest(index, n, projected);
+      startMotion(target, v, 6.8, 1, 'drag');
+      return;
+    }
+
+    if (Math.abs(v) >= .8) {
+      /* Momentum projection: where the fling is heading, then the nearest clean landing. */
+      const projected = visualAngle + v * .46;
+      const index = wedgeIndexAt(projected, n);
+      const target = alignedCenterNearest(index, n, projected);
+      startMotion(target, v, 3.0, .93, 'drag');
+    } else {
+      const projected = visualAngle + v * .08;
+      const index = wedgeIndexAt(projected, n);
+      const target = alignedCenterNearest(index, n, projected);
+      startMotion(target, v, 4.2, 1, 'drag');
+    }
+  }
+
+  function endDragFromPointer(e, cancelled) {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const now = performance.now();
+    if (!cancelled) {
+      const wasMoved = drag.moved;
+      if (wasMoved) {
+        advanceDrag(e, now);
+        visualAngle = drag.startAngle + drag.totalAngle;
+      }
+    }
+
+    const wasMoved = drag.moved;
+    const hadMotion = drag.hadMotion;
+    const elapsed = now - drag.startTime;
+    const velocity = cancelled ? 0 : dragVelocityAt(now);
+
+    if (!wasMoved) {
+      if (!hadMotion) {
+        try { if (wheelFace.hasPointerCapture(drag.pointerId)) wheelFace.releasePointerCapture(drag.pointerId); } catch (err) {}
+        drag = null;
+        wheelArea.dataset.dragging = 'false';
+        if (!cancelled && elapsed < 520) {
+          spin();
+        } else {
+          renderHub(winnerIndex !== null ? 'result' : 'idle');
+        }
+        return;
+      }
+      /* Grab-to-stop: a held wheel settles to the slice under the pointer. */
+      finishDrag(0, true);
+      return;
+    }
+
+    finishDrag(velocity, cancelled);
+  }
+
+  /* ========================================================================
+     Editing operations
+     ======================================================================== */
+  function refreshAfterListChange(options = {}) {
+    winnerIndex = null;
+    renderOptions();
+    renderHub('idle');
+    drawWheel();
+    updateMeta();
+    updateWinnerRow();
+  }
+
+  function findInputById(id) {
+    return optionList.querySelector('.option-input[data-id="' + id + '"]');
+  }
+
+  function addOption() {
+    const items = currentItems();
+    if (items.length >= MAX_OPTIONS) return;
+    hideToast();
+    resetInteractionForEdit();
+    const item = makeItem('✨', '新选项');
+    items.push(item);
+    refreshAfterListChange();
+    scheduleSave();
+    announce('已添加选项，输入文字即可修改');
+
+    requestAnimationFrame(() => {
+      optionList.scrollTop = optionList.scrollHeight;
+      const input = findInputById(item.id);
+      if (input) {
+        input.focus({ preventScroll: true });
+        input.select();
+        const row = input.closest('.option-row');
+        if (row) {
+          if (reduceMotion) animateOnce(row, [{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
+          else animateOnce(row, [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 240, easing: 'cubic-bezier(.23, 1, .32, 1)' });
+        }
+      }
+    });
+  }
+
+  function restoreSnapshot(snapshot, message) {
+    resetInteractionForEdit();
+    state.lists[state.presetId] = cloneItems(snapshot);
+    refreshAfterListChange();
+    saveNow();
+    announce(message);
+    requestAnimationFrame(() => {
+      const input = optionList.querySelector('.option-input');
+      if (input) input.focus({ preventScroll: true });
+    });
+  }
+
+  function removeOption(id) {
+    const items = currentItems();
+    if (items.length <= MIN_OPTIONS) return;
+    const index = items.findIndex(item => item.id === id);
+    if (index < 0) return;
+
+    const snapshot = cloneItems(items);
+    const removed = items[index];
+    hideToast();
+    resetInteractionForEdit();
+    items.splice(index, 1);
+    refreshAfterListChange();
+    saveNow();
+
+    showToast('已删除「' + displayLabel(removed) + '」', '撤销', () => {
+      restoreSnapshot(snapshot, '已撤销删除，恢复「' + displayLabel(removed) + '」');
+    });
+
+    requestAnimationFrame(() => {
+      const rows = optionList.querySelectorAll('.option-row');
+      const nextRow = rows[Math.min(index, rows.length - 1)];
+      const nextRemove = nextRow ? nextRow.querySelector('.remove-button') : null;
+      if (nextRemove && !nextRemove.disabled) nextRemove.focus({ preventScroll: true });
+      else addBtn.focus({ preventScroll: true });
+    });
+  }
+
+  function resetCurrentList() {
+    const preset = currentPreset();
+    const items = currentItems();
+    if (itemsSignature(items) === defaultSignature(preset.id)) return;
+    const snapshot = cloneItems(items);
+    hideToast();
+    resetInteractionForEdit();
+    state.lists[preset.id] = makeDefaultItems(preset);
+    refreshAfterListChange();
+    saveNow();
+    showToast('已恢复默认选项', '撤销', () => {
+      restoreSnapshot(snapshot, '已撤销重置，恢复之前的选项');
+    });
+    announce('已恢复默认选项');
+  }
+
+  function onOptionInput(e) {
+    const input = e.target.closest ? e.target.closest('.option-input') : null;
+    if (!input) return;
+    if (e.isComposing) return;
+    const items = currentItems();
+    const index = items.findIndex(item => item.id === input.dataset.id);
+    if (index < 0) return;
+    const item = items[index];
+    const nextLabel = limitLabel(input.value);
+    if (item.label === nextLabel) return;
+
+    hideToast();
+    resetInteractionForEdit();
+    item.label = nextLabel;
+    const row = input.closest('.option-row');
+    if (row) {
+      const remove = row.querySelector('.remove-button');
+      if (remove && !remove.disabled) remove.setAttribute('aria-label', '删除选项：' + displayLabel(item));
+    }
+    refreshListMeta();
+    drawWheel();
+    scheduleSave();
+  }
+
+  function onOptionFocusIn(e) {
+    const input = e.target.closest ? e.target.closest('.option-input') : null;
+    if (!input) return;
+    const item = currentItems().find(entry => entry.id === input.dataset.id);
+    if (item) input.dataset.original = item.label;
+  }
+
+  function normalizeInput(input) {
+    const items = currentItems();
+    const item = items.find(entry => entry.id === input.dataset.id);
+    if (!item) return false;
+    const normalized = normalizeLabel(input.value) || '新选项';
+    const changed = input.value !== normalized || item.label !== normalized;
+    if (changed) {
+      item.label = normalized;
+      input.value = normalized;
+      drawWheel();
+      refreshListMeta();
+      updateRemoveLabels();
+      scheduleSave();
+    }
+    return changed;
+  }
+
+  function onOptionFocusOut(e) {
+    const input = e.target.closest ? e.target.closest('.option-input') : null;
+    if (!input) return;
+    normalizeInput(input);
+  }
+
+  function onOptionKeyDown(e) {
+    const input = e.target.closest ? e.target.closest('.option-input') : null;
+    if (!input) return;
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      normalizeInput(input);
+      input.blur();
+      spin();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      const original = input.dataset.original || '';
+      const item = currentItems().find(entry => entry.id === input.dataset.id);
+      if (item) {
+        item.label = original;
+        input.value = original;
+        resetInteractionForEdit();
+        drawWheel();
+        refreshListMeta();
+        updateRemoveLabels();
+        scheduleSave();
+      }
+      input.blur();
+    }
+  }
+
+  /* ========================================================================
+     Event wiring
+     ======================================================================== */
+  segments.forEach(button => {
+    button.addEventListener('click', () => selectPreset(button.dataset.preset));
+  });
+
+  segmented.addEventListener('keydown', e => {
+    const currentIndex = segments.findIndex(button => button.dataset.preset === state.presetId);
+    let nextIndex = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIndex = (currentIndex + 1) % segments.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIndex = (currentIndex - 1 + segments.length) % segments.length;
+    else if (e.key === 'Home') nextIndex = 0;
+    else if (e.key === 'End') nextIndex = segments.length - 1;
+    if (nextIndex === null) return;
+    e.preventDefault();
+    const next = segments[nextIndex];
+    next.focus();
+    selectPreset(next.dataset.preset);
+  });
+
+  themeBtn.addEventListener('click', () => {
+    const next = resolvedTheme() === 'dark' ? 'light' : 'dark';
+    state.themeMode = next;
+    applyTheme();
+    drawWheel();
+    saveNow();
+    announce(next === 'dark' ? '已切换到深色外观' : '已切换到浅色外观');
+  });
+
+  soundBtn.addEventListener('click', () => {
+    if (!AudioCtor) return;
+    state.sound = !state.sound;
+    updateSoundButton();
+    saveNow();
+    if (state.sound) {
+      ensureAudio();
+      playToggleOn();
+    }
+    announce(state.sound ? '音效已开启' : '音效已关闭');
+  });
+
+  hubButton.addEventListener('click', () => {
+    if (drag) return;
+    spin();
+  });
+
+  wheelFace.addEventListener('pointerdown', onFacePointerDown);
+  wheelFace.addEventListener('pointermove', onFacePointerMove);
+  wheelFace.addEventListener('pointerup', e => endDragFromPointer(e, false));
+  wheelFace.addEventListener('pointercancel', e => endDragFromPointer(e, true));
+  wheelFace.addEventListener('lostpointercapture', e => {
+    if (drag && drag.pointerId === e.pointerId) endDragFromPointer(e, true);
+  });
+  wheelFace.addEventListener('contextmenu', e => e.preventDefault());
+
+  optionList.addEventListener('input', onOptionInput);
+  optionList.addEventListener('focusin', onOptionFocusIn);
+  optionList.addEventListener('focusout', onOptionFocusOut);
+  optionList.addEventListener('keydown', onOptionKeyDown);
+  optionList.addEventListener('click', e => {
+    const remove = e.target.closest ? e.target.closest('.remove-button') : null;
+    if (remove && !remove.disabled) removeOption(remove.dataset.id);
+  });
+
+  addBtn.addEventListener('click', addOption);
+  resetBtn.addEventListener('click', resetCurrentList);
+
+  toastAction.addEventListener('click', () => {
+    const action = toastState.action;
+    hideToast();
+    if (action) action();
+  });
+  toastEl.addEventListener('pointerenter', pauseToastTimer);
+  toastEl.addEventListener('pointerleave', resumeToastTimer);
+  toastEl.addEventListener('focusin', pauseToastTimer);
+  toastEl.addEventListener('focusout', e => {
+    if (!toastEl.contains(e.relatedTarget)) resumeToastTimer();
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      hideToast();
+      return;
+    }
+    if (e.key !== ' ' && e.code !== 'Space') return;
+    if (e.repeat || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const target = e.target;
+    const tag = target && target.tagName ? target.tagName : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || (target && target.isContentEditable)) return;
+    e.preventDefault();
+    spin();
+  });
+
+  window.addEventListener('blur', () => {
+    if (drag) endDragFromPointer({ pointerId: drag.pointerId }, true);
+  });
+
+  window.addEventListener('resize', () => {
+    sizeCanvas();
+    moveThumb(true);
+  });
+
+  colorSchemeQuery.addEventListener('change', () => {
+    if (state.themeMode !== 'auto') return;
+    applyTheme();
+    drawWheel();
+  });
+
+  reducedMotionQuery.addEventListener('change', event => {
+    reduceMotion = event.matches;
+  });
+
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(() => moveThumb(true)).observe(segmented);
+  }
+
+  /* ========================================================================
+     Boot
+     ======================================================================== */
+  function init() {
+    updatePresetCopy();
+    applyTheme();
+    updateSoundButton();
+    renderOptions();
+    renderRecents();
+    renderHub('idle');
+    updateWinnerRow();
+    sizeCanvas();
+    applyRotation();
+    requestAnimationFrame(() => moveThumb(true));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moveThumb(true)).catch(() => {});
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
